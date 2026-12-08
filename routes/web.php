@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\StaffController;
-use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -10,12 +10,16 @@ Route::get('/', function () {
 });
 
 // ===== Fitur Pelanggan (Devon) =====
-Route::resource('customers', CustomerController::class)->except(['show']);
+Route::middleware(['auth', 'role:owner,staff'])->group(function () {
+    Route::resource('customers', CustomerController::class)->except(['show']);
+});
 
 // ===== Fitur Pengguna/Staf (Devon) =====
-Route::resource('staff', StaffController::class)
-    ->except(['show'])
-    ->parameters(['staff' => 'user']);
+Route::middleware(['auth', 'role:owner'])->group(function () {
+    Route::resource('staff', StaffController::class)
+        ->except(['show'])
+        ->parameters(['staff' => 'user']);
+});
 
 // ===== Fitur Login (Wildan) =====
 Route::middleware('guest')->group(function () {
