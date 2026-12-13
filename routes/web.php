@@ -2,12 +2,21 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+// ===== Fitur Dashboard & Laporan Mingguan (Abie) =====
+Route::middleware(['auth', 'role:owner'])->group(function () {
+    Route::get('/dashboard', [LaporanController::class, 'dashboard'])->name('dashboard');
+    Route::get('/laporan/mingguan', [LaporanController::class, 'mingguan'])->name('laporan.mingguan');
+    Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.export.csv');
+    Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export.pdf');
 });
 
 // ===== Fitur Pelanggan (Devon) =====

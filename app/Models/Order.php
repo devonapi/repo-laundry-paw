@@ -6,23 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $fillable = [
-        'invoice_number',
-        'customer_id',
-        'staff_id',
-        'service_id',
-        'weight_kg',
-        'total_price',
-        'laundry_status',
-        'payment_status',
-        'order_date',
-    ];
-
-    protected $casts = [
-        'weight_kg' => 'decimal:2',
-        'total_price' => 'decimal:2',
-        'order_date' => 'date',
-    ];
+    protected $guarded = ['id'];
 
     public function customer()
     {
@@ -36,6 +20,6 @@ class Order extends Model
 
     public function service()
     {
-        return $this->belongsTo(Service::class);
+        return $this->belongsTo(Service::class, 'service_id');
     }
 }
