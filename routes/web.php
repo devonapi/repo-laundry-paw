@@ -12,11 +12,22 @@ Route::get('/', function () {
 });
 
 // ===== Fitur Dashboard & Laporan Mingguan (Abie) =====
-Route::middleware(['auth', 'role:owner'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [LaporanController::class, 'dashboard'])->name('dashboard');
+});
+
+Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/laporan/mingguan', [LaporanController::class, 'mingguan'])->name('laporan.mingguan');
     Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.export.csv');
     Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export.pdf');
+});
+
+Route::middleware(['auth', 'role:staff'])->group(function () {
+    Route::get('/staff/dashboard', [LaporanController::class, 'staffDashboard'])->name('staff.dashboard');
+});
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/customer/dashboard', [LaporanController::class, 'customerDashboard'])->name('customer.dashboard');
 });
 
 // ===== Fitur Pelanggan (Devon) =====
