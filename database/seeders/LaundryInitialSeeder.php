@@ -11,25 +11,41 @@ class LaundryInitialSeeder extends Seeder
 {
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'staff@reaplaundry.test'],
+        $users = [
             [
-                'name' => 'Staff Reap Laundry',
-                'phone' => '081234567890',
-                'password' => Hash::make('password123'),
-                'role' => 'staff',
-            ]
-        );
+                'email'    => 'owner@gmail.com',
+                'name'     => 'Owner Reap Laundry',
+                'phone'    => '081200000001',
+                'password' => Hash::make('owner123'),
+                'role'     => 'owner',
+            ],
+            [
+                'email'    => 'staff@gmail.com',
+                'name'     => 'Staf Reap Laundry',
+                'phone'    => '081200000002',
+                'password' => Hash::make('staff123'),
+                'role'     => 'staff',
+            ],
+            [
+                'email'    => 'customer@gmail.com',
+                'name'     => 'Budi Customer',
+                'phone'    => '081200000003',
+                'password' => Hash::make('customer123'),
+                'role'     => 'customer',
+            ],
+        ];
 
-        User::firstOrCreate(
-            ['email' => 'customer@reaplaundry.test'],
-            [
-                'name' => 'Budi Customer',
-                'phone' => '081298765432',
-                'password' => Hash::make('password123'),
-                'role' => 'customer',
-            ]
-        );
+        foreach ($users as $user) {
+            User::updateOrCreate(
+                ['email' => $user['email']],
+                [
+                    'name'     => $user['name'],
+                    'phone'    => $user['phone'],
+                    'password' => $user['password'],
+                    'role'     => $user['role'],
+                ]
+            );
+        }
 
         $services = [
             ['name' => 'Reguler', 'duration_hours' => 48, 'price_per_kg' => 7000],
@@ -38,7 +54,7 @@ class LaundryInitialSeeder extends Seeder
         ];
 
         foreach ($services as $service) {
-            Service::firstOrCreate(
+            Service::updateOrCreate(
                 ['name' => $service['name']],
                 [
                     'duration_hours' => $service['duration_hours'],

@@ -15,25 +15,25 @@ class DatabaseSeeder extends Seeder
         // Akun demo (password semua: password)
         User::create([
             'name' => 'Pemilik Reap Laundry',
-            'email' => 'owner@reaplaundry.test',
+            'email' => 'owner@gmail.com',
             'phone' => '081200000001',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('owner123'),
             'role' => 'owner',
         ]);
 
         $staff = User::create([
             'name' => 'Staf Reap Laundry',
-            'email' => 'staff@reaplaundry.test',
+            'email' => 'staff@gmail.com',
             'phone' => '081200000002',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('staff123'),
             'role' => 'staff',
         ]);
 
         $customer = User::create([
             'name' => 'Pelanggan Demo',
-            'email' => 'customer@reaplaundry.test',
+            'email' => 'customer@gmail.com',
             'phone' => '081200000003',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('customer123'),
             'role' => 'customer',
         ]);
 
