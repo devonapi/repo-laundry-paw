@@ -25,7 +25,15 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/');
+
+            $role = Auth::user()?->role;
+
+            return match ($role) {
+                'owner'    => redirect()->route('dashboard'),
+                'staff'    => redirect()->route('staff.dashboard'),
+                'customer' => redirect()->route('customer.dashboard'),
+                default    => redirect('/'),
+            };
         }
 
         return back()

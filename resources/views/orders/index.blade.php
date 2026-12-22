@@ -31,7 +31,7 @@
             @forelse ($orders as $order)
                 <tr>
                     <td>{{ $order->invoice_number }}</td>
-                    <td>{{ $order->order_date?->format('Y-m-d') }}</td>
+                    <td>{{ $order->order_date ? \Illuminate\Support\Carbon::parse($order->order_date)->format('Y-m-d') : '-' }}</td>
                     <td>{{ $order->customer->name ?? '-' }}</td>
                     <td>{{ $order->service->name ?? '-' }}</td>
                     <td>{{ $order->weight_kg }}</td>
