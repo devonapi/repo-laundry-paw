@@ -1,11 +1,9 @@
 @extends('customers._layout')
-
 @section('title', 'Dashboard Pelanggan - Reap Laundry')
-
 @section('content')
 <div class="mb-4">
     <h3 class="mb-0">Halo, {{ auth()->user()->name }}</h3>
-    <small class="text-muted">Riwayat & status cucian kamu di Reap Laundry</small>
+    <small class="text-muted">Riwayat dan status cucian kamu di Reap Laundry</small>
 </div>
 
 <div class="card border-0 shadow-sm">
@@ -31,8 +29,8 @@
                         <td>{{ $order->service->name ?? '-' }}</td>
                         <td>{{ $order->weight_kg }} kg</td>
                         <td>Rp {{ number_format($order->total_price, 0, ',', '.') }}</td>
-                        <td><span class="badge bg-secondary">{{ $order->laundry_status }}</span></td>
-                        <td><span class="badge {{ $order->payment_status === 'lunas' ? 'bg-success' : 'bg-warning text-dark' }}">{{ $order->payment_status }}</span></td>
+                        <td><span class="badge bg-secondary">{{ $order->laundry_status_label }}</span></td>
+                        <td><span class="badge {{ $order->payment_status === 'paid' ? 'bg-success' : 'bg-warning text-dark' }}">{{ $order->payment_status_label }}</span></td>
                     </tr>
                 @empty
                     <tr>

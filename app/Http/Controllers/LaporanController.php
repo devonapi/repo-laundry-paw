@@ -31,19 +31,6 @@ class LaporanController extends Controller
 
     public function dashboard()
     {
-        $role = auth()->user()->role;
-
-        if ($role === 'staff') {
-            return redirect()->route('staff.dashboard');
-        }
-
-        if ($role === 'customer') {
-            return redirect()->route('customer.dashboard');
-        }
-
-        if ($role !== 'owner') {
-            abort(403, 'Kamu tidak punya akses ke halaman ini.');
-        }
 
         $totalPesanan = Order::count();
         $pesananProses = Order::whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();

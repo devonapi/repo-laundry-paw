@@ -8,11 +8,14 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    private const ACTIVE = ['received', 'washing', 'drying', 'ironing', 'packing'];
+    private const FINISHED = ['done', 'picked_up'];
+
     public function staff(): View
     {
-        $activeOrdersCount = Order::where('laundry_status', 'baju_masuk')->count();
-        $completedOrdersCount = Order::where('laundry_status', 'selesai')->count();
-        $unpaidOrdersCount = Order::where('payment_status', 'belum_lunas')->count();
+        $activeOrdersCount = Order::whereIn('laundry_status', self::ACTIVE)->count();
+        $completedOrdersCount = Order::whereIn('laundry_status', self::FINISHED)->count();
+        $unpaidOrdersCount = Order::where('payment_status', 'unpaid')->count();
 
         $recentOrders = Order::with(['customer', 'service'])
             ->latest('id')
