@@ -31,6 +31,20 @@ class LaporanController extends Controller
 
     public function dashboard()
     {
+        $role = auth()->user()->role;
+
+        if ($role === 'staff') {
+            return redirect()->route('staff.dashboard');
+        }
+
+        if ($role === 'customer') {
+            return redirect()->route('customer.dashboard');
+        }
+
+        if ($role !== 'owner') {
+            abort(403, 'Kamu tidak punya akses ke halaman ini.');
+        }
+
         $totalPesanan = Order::count();
         $pesananProses = Order::whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
         $pesananSelesai = Order::whereIn('laundry_status', ['done', 'picked_up'])->count();
@@ -161,5 +175,48 @@ class LaporanController extends Controller
         ));
 
         return $pdf->download("laporan-laundry-{$startDate}-sd-{$endDate}.pdf");
+    }
+
+    public function staffDashboard()
+    {
+        $pesananProses = Order::whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
+        $pesananSelesai = Order::whereIn('laundry_status', ['done', 'picked_up'])->count();
+        $belumLunas = Order::where('payment_status', 'unpaid')->count();
+
+        $antrianPesanan = Order::with(['customer', 'service'])
+            ->whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])
+            ->orderByDesc('order_date')
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
+
+        return view('laporan.staff-dashboard', compact(
+            'pesananProses',
+            'pesananSelesai',
+            'belumLunas',
+            'antrianPesanan'
+        ));
+    }
+
+    public function customerDashboard(Request $request)
+    {
+        $user = $request->user();
+
+        $pesananSaya = Order::with(['service'])
+            ->where('customer_id', $user->id)
+            ->orderByDesc('order_date')
+            ->orderByDesc('id')
+            ->get();
+
+        $totalPesanan = $pesananSaya->count();
+        $sedangDiproses = $pesananSaya->whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
+        $tagihanBelumLunas = $pesananSaya->where('payment_status', 'unpaid')->sum('total_price');
+
+        return view('laporan.customer-dashboard', compact(
+            'pesananSaya',
+            'totalPesanan',
+            'sedangDiproses',
+            'tagihanBelumLunas'
+        ));
     }
 }
