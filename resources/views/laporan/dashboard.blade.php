@@ -8,11 +8,26 @@
 </head>
 <body class="bg-slate-100 text-slate-800">
     <nav class="bg-blue-700 text-white px-6 py-4 shadow">
-        <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <span class="font-bold text-lg">Sistem Informasi Laundry</span>
-            <div class="space-x-4 text-sm">
+            <div class="flex flex-wrap items-center gap-4 text-sm">
                 <a href="{{ route('dashboard') }}" class="underline font-semibold">Dashboard</a>
                 <a href="{{ route('laporan.mingguan') }}" class="hover:underline">Laporan Mingguan</a>
+
+                @auth
+                    <span class="text-blue-100">
+                        {{ auth()->user()->name }}
+                        <span class="ml-1 px-2 py-0.5 text-xs rounded bg-blue-900/70 uppercase">
+                            {{ auth()->user()->role }}
+                        </span>
+                    </span>
+                    <form action="{{ route('logout') }}" method="POST" class="inline m-0">
+                        @csrf
+                        <button type="submit" class="px-3 py-1.5 rounded bg-white text-blue-700 font-medium hover:bg-blue-50 transition">
+                            Logout
+                        </button>
+                    </form>
+                @endauth
             </div>
         </div>
     </nav>

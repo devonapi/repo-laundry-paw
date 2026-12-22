@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
@@ -26,15 +25,13 @@ class CustomerController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->rules(), $this->messages());
+        $data = $request->validate($this->storeRules(), $this->messages());
 
-        // Pelanggan walk-in hanya punya nama dan nomor HP,
-        // jadi email dan password diisi otomatis (kolomnya wajib di ERD)
         User::create([
             'name' => $data['name'],
             'phone' => $data['phone'],
-            'email' => $data['phone'] . '@pelanggan.local',
-            'password' => Hash::make(Str::random(16)),
+            'email' => strtolower(trim($data['email'])),
+            'password' => Hash::make($data['password']),
             'role' => 'customer',
         ]);
 
@@ -53,14 +50,14 @@ class CustomerController extends Controller
     {
         $this->ensureCustomer($customer);
 
-        $data = $request->validate($this->rules($customer->id), $this->messages());
+        $data = $request->validate($this->updateRules($customer->id), $this->messages());
 
         $customer->name = $data['name'];
         $customer->phone = $data['phone'];
+        $customer->email = strtolower(trim($data['email']));
 
-        // Email otomatis ikut berubah hanya untuk pelanggan tanpa akun asli
-        if (str_ends_with($customer->email, '@pelanggan.local')) {
-            $customer->email = $data['phone'] . '@pelanggan.local';
+        if (!empty($data['password'])) {
+            $customer->password = Hash::make($data['password']);
         }
 
         $customer->save();
@@ -73,9 +70,16 @@ class CustomerController extends Controller
     {
         $this->ensureCustomer($customer);
 
-        if ($customer->ordersAsCustomer()->exists()) {
+        $hasUnfinishedOrder = $customer->ordersAsCustomer()
+            ->where(function ($query) {
+                $query->where('laundry_status', '!=', 'picked_up')
+                    ->orWhere('payment_status', '!=', 'paid');
+            })
+            ->exists();
+
+        if ($hasUnfinishedOrder) {
             return redirect()->route('customers.index')
-                ->with('error', 'Pelanggan tidak bisa dihapus karena masih memiliki pesanan.');
+                ->with('error', 'Pelanggan tidak bisa dihapus karena masih ada pesanan yang belum "Sudah Diambil" atau belum "Lunas".');
         }
 
         $customer->delete();
@@ -89,17 +93,43 @@ class CustomerController extends Controller
         abort_unless($user->role === 'customer', 404);
     }
 
-    private function rules(?int $ignoreId = null): array
+    private function storeRules(): array
     {
         return [
             'name' => ['required', 'string', 'max:100'],
             'phone' => [
                 'required',
-                'regex:/^[0-9]+$/',
-                'min:9',
-                'max:20',
+                'regex:/^[0-9]{9,13}$/',
+                Rule::unique('users', 'phone'),
+            ],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:150',
+                Rule::unique('users', 'email'),
+            ],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ];
+    }
+
+    private function updateRules(int $ignoreId): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => [
+                'required',
+                'regex:/^[0-9]{9,13}$/',
                 Rule::unique('users', 'phone')->ignore($ignoreId),
             ],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:150',
+                Rule::unique('users', 'email')->ignore($ignoreId),
+            ],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
     }
 
@@ -109,10 +139,15 @@ class CustomerController extends Controller
             'name.required' => 'Nama wajib diisi.',
             'name.max' => 'Nama maksimal 100 karakter.',
             'phone.required' => 'Nomor HP wajib diisi.',
-            'phone.regex' => 'Nomor HP hanya boleh berisi angka.',
-            'phone.min' => 'Nomor HP minimal 9 digit.',
-            'phone.max' => 'Nomor HP maksimal 20 digit.',
+            'phone.regex' => 'Nomor HP hanya boleh berisi angka (9–13 digit).',
             'phone.unique' => 'Nomor HP sudah terdaftar.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal 150 karakter.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ];
     }
 }

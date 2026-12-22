@@ -6,77 +6,41 @@ use App\Models\Order;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun demo (password semua: password)
-        User::create([
-            'name' => 'Pemilik Reap Laundry',
-            'email' => 'owner@reaplaundry.test',
-            'phone' => '081200000001',
-            'password' => Hash::make('password'),
-            'role' => 'owner',
-        ]);
+        // Akun demo dan 3 layanan dibuat di LaundryInitialSeeder
+        $this->call(LaundryInitialSeeder::class);
 
-        $staff = User::create([
-            'name' => 'Staf Reap Laundry',
-            'email' => 'staff@reaplaundry.test',
-            'phone' => '081200000002',
-            'password' => Hash::make('password'),
-            'role' => 'staff',
-        ]);
+        $staff = User::where('email', 'staff@gmail.com')->firstOrFail();
+        $customer = User::where('email', 'customer@gmail.com')->firstOrFail();
 
-        $customer = User::create([
-            'name' => 'Pelanggan Demo',
-            'email' => 'customer@reaplaundry.test',
-            'phone' => '081200000003',
-            'password' => Hash::make('password'),
-            'role' => 'customer',
-        ]);
+        $reguler = Service::where('duration_hours', 48)->firstOrFail();
+        $express = Service::where('duration_hours', 24)->firstOrFail();
+        $super = Service::where('duration_hours', 6)->firstOrFail();
 
-        // Hasil dari wawancara ye gw ambil 
-        $reguler = Service::create(['name' => 'Reguler', 'duration_hours' => 48, 'price_per_kg' => 6000]);
-        $express = Service::create(['name' => 'Express', 'duration_hours' => 24, 'price_per_kg' => 9000]);
-        $super   = Service::create(['name' => 'Super Express', 'duration_hours' => 6, 'price_per_kg' => 14000]);
+        $contoh = [
+            ['INV-0001', $reguler, 3.5, 'washing', 'unpaid', now()->toDateString()],
+            ['INV-0002', $express, 2.0, 'done', 'paid', now()->toDateString()],
+            ['INV-0003', $super, 1.5, 'picked_up', 'paid', now()->subDay()->toDateString()],
+        ];
 
-        // Contoh pesanan buat dashboard
-        Order::create([
-            'invoice_number' => 'INV-0001',
-            'customer_id' => $customer->id,
-            'staff_id' => $staff->id,
-            'service_id' => $reguler->id,
-            'weight_kg' => 3.5,
-            'total_price' => 3.5 * 6000,
-            'laundry_status' => 'washing',
-            'payment_status' => 'unpaid',
-            'order_date' => now()->toDateString(),
-        ]);
-
-        Order::create([
-            'invoice_number' => 'INV-0002',
-            'customer_id' => $customer->id,
-            'staff_id' => $staff->id,
-            'service_id' => $express->id,
-            'weight_kg' => 2.0,
-            'total_price' => 2.0 * 9000,
-            'laundry_status' => 'done',
-            'payment_status' => 'paid',
-            'order_date' => now()->toDateString(),
-        ]);
-
-        Order::create([
-            'invoice_number' => 'INV-0003',
-            'customer_id' => $customer->id,
-            'staff_id' => $staff->id,
-            'service_id' => $super->id,
-            'weight_kg' => 1.5,
-            'total_price' => 1.5 * 14000,
-            'laundry_status' => 'picked_up',
-            'payment_status' => 'paid',
-            'order_date' => now()->subDay()->toDateString(),
-        ]);
+        foreach ($contoh as [$invoice, $service, $berat, $statusCucian, $statusBayar, $tanggal]) {
+            Order::updateOrCreate(
+                ['invoice_number' => $invoice],
+                [
+                    'customer_id' => $customer->id,
+                    'staff_id' => $staff->id,
+                    'service_id' => $service->id,
+                    'weight_kg' => $berat,
+                    'total_price' => $berat * $service->price_per_kg,
+                    'laundry_status' => $statusCucian,
+                    'payment_status' => $statusBayar,
+                    'order_date' => $tanggal,
+                ]
+            );
+        }
     }
 }
