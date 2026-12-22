@@ -6,6 +6,33 @@
     <small class="text-muted">Riwayat dan status cucian kamu di Reap Laundry</small>
 </div>
 
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Total Pesanan Saya</div>
+                <div class="fs-4 fw-bold mt-1">{{ $totalPesanan ?? $orders->count() }} Pesanan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Pesanan Selesai</div>
+                <div class="fs-4 fw-bold mt-1">{{ $pesananSelesai ?? $orders->whereIn('laundry_status', ['done', 'picked_up'])->count() }} Pesanan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tagihan Belum Lunas</div>
+                <div class="fs-4 fw-bold text-danger mt-1">Rp {{ number_format($tagihanBelumLunas ?? 0, 0, ',', '.') }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white fw-semibold">Daftar Pesanan Saya</div>
     <div class="table-responsive">

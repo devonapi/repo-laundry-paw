@@ -13,7 +13,6 @@
             <div class="flex flex-wrap items-center gap-4 text-sm">
                 <a href="{{ route('dashboard') }}" class="underline font-semibold">Dashboard</a>
                 <a href="{{ route('laporan.mingguan') }}" class="hover:underline">Laporan Mingguan</a>
-                <a href="{{ route('staff.index') }}" class="hover:underline">Staf</a>
 
                 @auth
                     <span class="text-blue-100">

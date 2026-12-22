@@ -31,13 +31,9 @@ class LaporanController extends Controller
 
     public function dashboard()
     {
-
-        $totalPesanan = Order::count();
-        $pesananProses = Order::whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
-        $pesananSelesai = Order::whereIn('laundry_status', ['done', 'picked_up'])->count();
-        $totalPendapatan = Order::where('payment_status', 'paid')->sum('total_price');
-        $tagihanBelumLunas = Order::where('payment_status', 'unpaid')->sum('total_price');
-        $totalPelanggan = User::where('role', 'customer')->count();
+        $totalPesanan = Order::count();$pesananProses = Order::whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
+        $pesananSelesai = Order::whereIn('laundry_status', ['done', 'picked_up'])->count();$totalPendapatan = Order::where('payment_status', 'paid')->sum('total_price');
+        $tagihanBelumLunas = Order::where('payment_status', 'unpaid')->sum('total_price');$totalPelanggan = User::where('role', 'customer')->count();
 
         $pesananTerbaru = Order::with(['customer', 'service'])
             ->orderByDesc('order_date')
@@ -63,18 +59,18 @@ class LaporanController extends Controller
             'end_date'   => 'nullable|date|after_or_equal:start_date',
         ]);
 
-        $startDate = $request->input('start_date', Carbon::now()->subDays(6)->toDateString());
-        $endDate = $request->input('end_date', Carbon::now()->toDateString());
+        $startDate =$request->input('start_date', Carbon::now()->subDays(6)->toDateString());
+        $endDate =$request->input('end_date', Carbon::now()->toDateString());
 
         $orders = Order::with(['customer', 'service'])
-            ->whereBetween('order_date', [$startDate, $endDate])
+            ->whereBetween('order_date', [$startDate,$endDate])
             ->orderByDesc('order_date')
             ->orderByDesc('id')
             ->get();
 
-        $totalOmzetLunas = $orders->where('payment_status', 'paid')->sum('total_price');
-        $totalBelumLunas = $orders->where('payment_status', 'unpaid')->sum('total_price');
-        $totalBerat = $orders->sum('weight_kg');
+        $totalOmzetLunas =$orders->where('payment_status', 'paid')->sum('total_price');
+        $totalBelumLunas =$orders->where('payment_status', 'unpaid')->sum('total_price');
+        $totalBerat =$orders->sum('weight_kg');
 
         return view('laporan.mingguan', compact(
             'orders',
@@ -88,11 +84,11 @@ class LaporanController extends Controller
 
     public function exportCsv(Request $request)
     {
-        $startDate = $request->input('start_date', Carbon::now()->subDays(6)->toDateString());
-        $endDate = $request->input('end_date', Carbon::now()->toDateString());
+        $startDate =$request->input('start_date', Carbon::now()->subDays(6)->toDateString());
+        $endDate =$request->input('end_date', Carbon::now()->toDateString());
 
         $orders = Order::with(['customer', 'service'])
-            ->whereBetween('order_date', [$startDate, $endDate])
+            ->whereBetween('order_date', [$startDate,$endDate])
             ->orderBy('order_date')
             ->get();
 
@@ -103,8 +99,7 @@ class LaporanController extends Controller
             'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
         ];
 
-        $callback = function () use ($orders) {
-            $file = fopen('php://output', 'w');
+        $callback = function () use ($orders) {$file = fopen('php://output', 'w');
             // UTF-8 BOM agar terbaca rapi di Microsoft Excel
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
@@ -119,14 +114,11 @@ class LaporanController extends Controller
                 'Status Pembayaran',
             ]);
 
-            foreach ($orders as $order) {
-                fputcsv($file, [
-                    $order->invoice_number,
-                    $order->order_date,
-                    $order->customer->name ?? '-',
+            foreach ($orders as$order) {
+                fputcsv($file, [$order->invoice_number,
+                    $order->order_date,$order->customer->name ?? '-',
                     $order->service->name ?? '-',
-                    $order->weight_kg,
-                    $order->total_price,
+                    $order->weight_kg,$order->total_price,
                     $this->mapLaundryStatus($order->laundry_status),
                     $this->mapPaymentStatus($order->payment_status),
                 ]);
@@ -135,22 +127,22 @@ class LaporanController extends Controller
             fclose($file);
         };
 
-        return response()->stream($callback, 200, $headers);
+        return response()->stream($callback, 200,$headers);
     }
 
     public function exportPdf(Request $request)
     {
-        $startDate = $request->input('start_date', Carbon::now()->subDays(6)->toDateString());
-        $endDate = $request->input('end_date', Carbon::now()->toDateString());
+        $startDate =$request->input('start_date', Carbon::now()->subDays(6)->toDateString());
+        $endDate =$request->input('end_date', Carbon::now()->toDateString());
 
         $orders = Order::with(['customer', 'service'])
-            ->whereBetween('order_date', [$startDate, $endDate])
+            ->whereBetween('order_date', [$startDate,$endDate])
             ->orderBy('order_date')
             ->get();
 
-        $totalOmzetLunas = $orders->where('payment_status', 'paid')->sum('total_price');
-        $totalBelumLunas = $orders->where('payment_status', 'unpaid')->sum('total_price');
-        $totalBerat = $orders->sum('weight_kg');
+        $totalOmzetLunas =$orders->where('payment_status', 'paid')->sum('total_price');
+        $totalBelumLunas =$orders->where('payment_status', 'unpaid')->sum('total_price');
+        $totalBerat =$orders->sum('weight_kg');
 
         $pdf = Pdf::loadView('laporan.pdf', compact(
             'orders',
@@ -166,43 +158,41 @@ class LaporanController extends Controller
 
     public function staffDashboard()
     {
-        $pesananProses = Order::whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
-        $pesananSelesai = Order::whereIn('laundry_status', ['done', 'picked_up'])->count();
-        $belumLunas = Order::where('payment_status', 'unpaid')->count();
+        $activeOrdersCount = Order::whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
+        $completedOrdersCount = Order::whereIn('laundry_status', ['done', 'picked_up'])->count();$unpaidOrdersCount = Order::where('payment_status', 'unpaid')->count();
 
-        $antrianPesanan = Order::with(['customer', 'service'])
-            ->whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])
+        $recentOrders = Order::with(['customer', 'service'])
             ->orderByDesc('order_date')
             ->orderByDesc('id')
-            ->limit(10)
+            ->limit(5)
             ->get();
 
-        return view('laporan.staff-dashboard', compact(
-            'pesananProses',
-            'pesananSelesai',
-            'belumLunas',
-            'antrianPesanan'
+        return view('dashboards.staff', compact(
+            'activeOrdersCount',
+            'completedOrdersCount',
+            'unpaidOrdersCount',
+            'recentOrders'
         ));
     }
 
     public function customerDashboard(Request $request)
     {
-        $user = $request->user();
+        $user =$request->user();
 
-        $pesananSaya = Order::with(['service'])
+        $orders = Order::with(['service'])
             ->where('customer_id', $user->id)
             ->orderByDesc('order_date')
             ->orderByDesc('id')
             ->get();
 
-        $totalPesanan = $pesananSaya->count();
-        $sedangDiproses = $pesananSaya->whereIn('laundry_status', ['received', 'washing', 'drying', 'ironing', 'packing'])->count();
-        $tagihanBelumLunas = $pesananSaya->where('payment_status', 'unpaid')->sum('total_price');
+        $totalPesanan =$orders->count();
+        $pesananSelesai =$orders->whereIn('laundry_status', ['done', 'picked_up'])->count();
+        $tagihanBelumLunas =$orders->where('payment_status', 'unpaid')->sum('total_price');
 
-        return view('laporan.customer-dashboard', compact(
-            'pesananSaya',
+        return view('dashboards.customer', compact(
+            'orders',
             'totalPesanan',
-            'sedangDiproses',
+            'pesananSelesai',
             'tagihanBelumLunas'
         ));
     }

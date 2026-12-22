@@ -12,13 +12,16 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// ===== Dashboard, Laporan, dan Kelola Pengguna (Owner) =====
+// ===== Dashboard & Laporan Mingguan (Owner saja) =====
 Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/dashboard', [LaporanController::class, 'dashboard'])->name('dashboard');
     Route::get('/laporan/mingguan', [LaporanController::class, 'mingguan'])->name('laporan.mingguan');
     Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.export.csv');
     Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export.pdf');
+});
 
+// ===== Kelola Staf (sementara dibatasi ke admin/internal; jangan di owner) =====
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('staff', StaffController::class)
         ->except(['show'])
         ->parameters(['staff' => 'user']);
@@ -35,7 +38,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 });
 
 // ===== Pelanggan (Devon) dan Pesanan (Ibra) =====
-Route::middleware(['auth', 'role:owner,staff'])->group(function () {
+Route::middleware(['auth', 'role:staff'])->group(function () {
     Route::resource('customers', CustomerController::class)->except(['show']);
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
