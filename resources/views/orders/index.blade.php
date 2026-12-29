@@ -70,18 +70,27 @@
                             <th class="py-3 px-4 font-semibold">Berat (kg)</th>
                             <th class="py-3 px-4 font-semibold">Total Biaya</th>
                             <th class="py-3 px-4 font-semibold">Status Cucian &amp; Bayar</th>
-                            <th class="py-3 px-4 font-semibold">Aksi</th>
+                            <th class="py-3 px-4 font-semibold">Staff Melayani</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($orders as $order)
+                            @php
+                                $badge = $order->serviceBadgeClasses();
+                                $currentRank = \App\Models\Order::LAUNDRY_STATUS_ORDER[$order->laundry_status] ?? 0;
+                                $isPaidLocked = $order->payment_status === 'paid';
+                            @endphp
                             <tr class="hover:bg-slate-50/80">
                                 <td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">{{ $order->invoice_number }}</td>
                                 <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
                                     {{ $order->order_date ? \Illuminate\Support\Carbon::parse($order->order_date)->format('d/m/Y') : '-' }}
                                 </td>
                                 <td class="py-3 px-4 text-slate-800">{{ $order->customer->name ?? '-' }}</td>
-                                <td class="py-3 px-4 text-slate-700">{{ $order->service->name ?? '-' }}</td>
+                                <td class="py-3 px-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold {{ $badge['tailwind'] }}">
+                                        {{ $order->service->name ?? '-' }}
+                                    </span>
+                                </td>
                                 <td class="py-3 px-4 text-slate-700 whitespace-nowrap">{{ $order->weight_kg }}</td>
                                 <td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
                                     Rp {{ number_format($order->total_price, 0, ',', '.') }}
@@ -93,19 +102,31 @@
 
                                         <select name="laundry_status" class="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                             @foreach (\App\Models\Order::LAUNDRY_STATUSES as $value => $label)
-                                                <option value="{{ $value }}" @selected($order->laundry_status === $value)>
+                                                @php $optRank = \App\Models\Order::LAUNDRY_STATUS_ORDER[$value] ?? 0; @endphp
+                                                <option
+                                                    value="{{ $value }}"
+                                                    @selected($order->laundry_status === $value)
+                                                    @disabled($optRank < $currentRank)
+                                                >
                                                     {{ $label }}
                                                 </option>
                                             @endforeach
                                         </select>
 
-                                        <select name="payment_status" class="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <select
+                                            name="payment_status"
+                                            @disabled($isPaidLocked)
+                                            class="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs bg-white text-slate-800 disabled:bg-slate-100 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        >
                                             @foreach (\App\Models\Order::PAYMENT_STATUSES as $value => $label)
                                                 <option value="{{ $value }}" @selected($order->payment_status === $value)>
                                                     {{ $label }}
                                                 </option>
                                             @endforeach
                                         </select>
+                                        @if ($isPaidLocked)
+                                            <input type="hidden" name="payment_status" value="paid">
+                                        @endif
 
                                         <button type="submit" class="px-3 py-1.5 rounded-md bg-slate-900 text-white text-xs font-medium hover:bg-slate-700 transition">
                                             Update
@@ -113,7 +134,7 @@
                                     </form>
                                 </td>
                                 <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
-                                    Staff: {{ $order->staff->name ?? '-' }}
+                                    {{ $order->staff->name ?? '-' }}
                                 </td>
                             </tr>
                         @empty

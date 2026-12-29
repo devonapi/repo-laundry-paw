@@ -27,6 +27,41 @@
         </div>
     </div>
 
+    <form method="GET" action="{{ route('staff.dashboard') }}" class="card rl-card border-0 mb-4">
+        <div class="card-body py-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="start_date" class="form-label small text-secondary mb-1">Tanggal Mulai</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ $startDate }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-4">
+                    <label for="end_date" class="form-label small text-secondary mb-1">Tanggal Akhir</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ $endDate }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn rl-btn-primary btn-sm px-3">Filter</button>
+                    <a href="{{ route('staff.dashboard') }}" class="btn rl-btn-outline btn-sm px-3">Reset</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    @if (($overdueOrders ?? collect())->count() > 0)
+        <div class="alert alert-danger border-0 shadow-sm mb-4">
+            <div class="fw-semibold mb-1">
+                Reminder Pesanan Terlewat ({{ $overdueOrders->count() }} pesanan melewati estimasi waktu)
+            </div>
+            <ul class="mb-0 small">
+                @foreach ($overdueOrders as $overdue)
+                    <li>
+                        <strong>{{ $overdue->invoice_number }}</strong> — {{ $overdue->customer->name ?? '-' }}
+                        ({{ $overdue->service->name ?? '-' }}, status: {{ $overdue->laundry_status_label }}, batas: {{ optional($overdue->dueAt())->format('d/m/Y H:i') }})
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="card rl-card border-0 shadow-sm h-100">
@@ -54,44 +89,81 @@
         </div>
     </div>
 
-    <div class="card rl-card border-0 shadow-sm overflow-hidden">
-        <div class="card-header bg-white fw-semibold text-dark border-bottom py-3">5 Pesanan Terbaru</div>
-        <div class="table-responsive">
-            <table class="table rl-table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>No. Nota</th>
-                        <th>Pelanggan</th>
-                        <th>Layanan</th>
-                        <th>Berat</th>
-                        <th>Total</th>
-                        <th>Status Cucian</th>
-                        <th>Pembayaran</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($recentOrders as $order)
-                        <tr>
-                            <td class="fw-semibold text-dark">{{ $order->invoice_number }}</td>
-                            <td>{{ $order->customer->name ?? '-' }}</td>
-                            <td>{{ $order->service->name ?? '-' }}</td>
-                            <td>{{ $order->weight_kg }} kg</td>
-                            <td class="fw-semibold text-dark">Rp {{ number_format($order->total_price, 0, ',', '.') }}</td>
-                            <td><span class="badge rl-badge-status">{{ $order->laundry_status_label }}</span></td>
-                            <td>
-                                <span class="badge {{ $order->payment_status === 'paid' ? 'rl-badge-paid' : 'rl-badge-unpaid' }}">
-                                    {{ $order->payment_status_label }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center text-secondary py-4">Belum ada pesanan.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card rl-card border-0 shadow-sm overflow-hidden h-100">
+                <div class="card-header bg-white fw-semibold text-dark border-bottom py-3">5 Pesanan Terbaru</div>
+                <div class="table-responsive">
+                    <table class="table rl-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>No. Nota</th>
+                                <th>Pelanggan</th>
+                                <th>Layanan</th>
+                                <th>Staff</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($recentOrders as $order)
+                                @php $badge = $order->serviceBadgeClasses(); @endphp
+                                <tr>
+                                    <td class="fw-semibold text-dark">{{ $order->invoice_number }}</td>
+                                    <td>{{ $order->customer->name ?? '-' }}</td>
+                                    <td><span class="badge {{ $badge['bootstrap'] }}">{{ $order->service->name ?? '-' }}</span></td>
+                                    <td>{{ $order->staff_display_name }}</td>
+                                    <td class="fw-semibold text-dark">Rp {{ number_format($order->total_price, 0, ',', '.') }}</td>
+                                    <td><span class="badge rl-badge-status">{{ $order->laundry_status_label }}</span></td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center text-secondary py-4">Belum ada pesanan.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card rl-card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold text-dark border-bottom py-3">Layanan Paling Banyak Dipakai</div>
+                <div class="card-body">
+                    @if (($popularServices ?? collect())->isEmpty())
+                        <p class="text-secondary small mb-0">Belum ada data layanan pada rentang ini.</p>
+                    @else
+                        <canvas id="staffPopularServicesChart" height="220"></canvas>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 </div>
+
+@if (! ($popularServices ?? collect())->isEmpty())
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            const ctx = document.getElementById('staffPopularServicesChart');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: @json($popularServices->pluck('service_name')),
+                    datasets: [{
+                        label: 'Jumlah Pesanan',
+                        data: @json($popularServices->pluck('total_orders')),
+                        backgroundColor: ['#2563eb', '#f59e0b', '#ef4444', '#10b981'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        })();
+    </script>
+@endif
 @endsection

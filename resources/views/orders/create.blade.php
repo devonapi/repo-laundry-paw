@@ -87,10 +87,32 @@
                         <option value="">-- Pilih Pelanggan --</option>
                         @foreach ($customers as $customer)
                             <option value="{{ $customer->id }}" @selected(old('customer_id') == $customer->id)>
-                                {{ $customer->name }} ({{ $customer->phone }})
+                                {{ $customer->name }} ({{ $customer->phone ?: '-' }})
                             </option>
                         @endforeach
                     </select>
+                </div>
+
+                <div>
+                    <label for="staff_name" class="block text-sm font-medium text-slate-700 mb-1.5">Staff yang Melayani</label>
+                    <input
+                        type="text"
+                        id="staff_name"
+                        name="staff_name"
+                        list="staff-suggestions"
+                        autocomplete="off"
+                        autocorrect="off"
+                        spellcheck="false"
+                        value="{{ old('staff_name', auth()->user()?->role === 'staff' ? auth()->user()->name : '') }}"
+                        placeholder="Ketik nama staff yang melayani..."
+                        required
+                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                    <datalist id="staff-suggestions">
+                        @foreach ($staffs as $staff)
+                            <option value="{{ $staff->name }}"></option>
+                        @endforeach
+                    </datalist>
                 </div>
 
                 <div>
@@ -103,12 +125,13 @@
                     >
                         <option value="">-- Pilih Layanan --</option>
                         @foreach ($services as $service)
+                            @php($pricePerKg = $service->price_per_kg ?? $service->price ?? 0)
                             <option
                                 value="{{ $service->id }}"
-                                data-price="{{ $service->price_per_kg ?? $service->price ?? 0 }}"
+                                data-price="{{ $pricePerKg }}"
                                 @selected(old('service_id') == $service->id)
                             >
-                                {{ $service->name }} - Rp {{ number_format($service->price_per_kg ?? $service->price ?? 0, 0, ',', '.') }}/kg
+                                {{ $service->name }} - Rp {{ number_format($pricePerKg, 0, ',', '.') }}/kg
                             </option>
                         @endforeach
                     </select>
